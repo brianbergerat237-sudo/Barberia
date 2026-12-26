@@ -3,63 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BarberClub — Sistema de Membresías y Turnos</title>
+  <title>KEO | studio — Membresías y Turnos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0c0e12;
-      --card: #151922;
-      --card-2: #1e2330;
-      --accent: #e5a93c;
-      --accent-dark: #c98f27;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #070709;
+      --bg-elev: #0f1014;
+      --card: #13141a;
+      --card-2: #1b1d25;
+      --accent: #ff5a1f;
+      --accent-hover: #ff6e3a;
+      --accent-soft: rgba(255, 90, 31, 0.14);
+      --text: #f5f5f7;
+      --muted: #989ba6;
       --green: #22c55e;
-      --yellow: #eab308;
+      --yellow: #f59e0b;
       --red: #ef4444;
-      --border: #262c3b;
-      --radius: 14px;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
 
     body {
-      background: radial-gradient(circle at top, #171c28 0%, #0c0e12 55%);
+      background:
+        radial-gradient(600px circle at 50% -10%, rgba(255, 90, 31, 0.16), transparent 60%),
+        radial-gradient(500px circle at 90% 100%, rgba(255, 90, 31, 0.07), transparent 55%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 18px 16px 40px;
     }
 
     .app {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       margin: 0 auto;
-      transition: max-width 0.25s ease;
+      transition: max-width 0.3s ease;
     }
 
     .app.wide { max-width: 1180px; }
 
+    /* ---- HEADER & BRANDING ---- */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 4px 18px;
+      padding: 8px 2px 22px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 14px;
     }
 
-    .brand h1 { font-size: 1.55rem; letter-spacing: 0.5px; color: var(--accent); }
-    .brand p { font-size: 0.82rem; color: var(--muted); }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
 
+    .wordmark {
+      font-family: 'Syne', 'Inter', sans-serif;
+      font-size: 1.65rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1;
+    }
+
+    .wordmark .keo {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .wordmark .sep {
+      color: rgba(255, 255, 255, 0.35);
+      font-weight: 400;
+      font-size: 1.35rem;
+    }
+
+    .wordmark .studio {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-meta a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .brand-meta a:hover { color: var(--accent); }
+
+    /* ---- TABS ---- */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: var(--radius);
+      gap: 5px;
+      background: rgba(19, 20, 26, 0.9);
+      padding: 5px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       min-width: 280px;
+      width: 100%;
+    }
+
+    @media (min-width: 720px) {
+      .tabs { width: auto; min-width: 310px; }
     }
 
     .tab-btn {
@@ -68,77 +137,127 @@
       color: var(--muted);
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
 
-    .tab-btn.active { background: var(--accent); color: #111; }
+    .tab-btn:hover { color: var(--text); }
 
-    .view { display: none; }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.35);
+    }
+
+    .view { display: none; animation: fadeIn 0.22s ease; }
     .view.active { display: block; }
 
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- CARDS ---- */
     .card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 100%), var(--card);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
     }
 
     .card h2 {
       font-size: 1.05rem;
-      margin-bottom: 10px;
+      font-weight: 700;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 12px 0 5px;
+    }
 
     input, select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #303747;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
       background: var(--card-2);
       color: var(--text);
       font-size: 0.92rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    input::placeholder { color: #646875; }
 
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.18);
+    }
+
+    /* ---- BUTTONS ---- */
     .btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 12px 16px;
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--accent);
-      color: #111;
+      color: #fff;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
-      margin-top: 12px;
-      transition: 0.15s;
+      margin-top: 14px;
+      transition: all 0.15s ease;
     }
 
-    .btn:hover { filter: brightness(1.06); }
-    .btn:active { background: var(--accent-dark); }
-    .btn-sm { padding: 7px 10px; font-size: 0.8rem; margin-top: 0; width: auto; }
-    .btn-green { background: var(--green); color: #0b1410; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn:active { transform: translateY(0); }
+
+    .btn-sm { padding: 8px 11px; font-size: 0.8rem; margin-top: 0; width: auto; }
+    .btn-green { background: var(--green); color: #07130b; }
+    .btn-green:hover { background: #2dd468; }
+    .btn-red { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-red:hover { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-ghost:hover { background: #252834; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-outline:hover { background: var(--accent-soft); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-row > * { flex: 1; }
 
+    /* ---- STATS ---- */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -147,31 +266,56 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .stat-label { font-size: 0.78rem; color: var(--muted); }
-    .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0.7;
+    }
 
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.85rem; font-weight: 800; color: #fff; margin-top: 6px; }
+    .stat-val.orange { color: var(--accent); }
+
+    /* ---- GRID DUEÑO / PC ---- */
     .dueno-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 
-    @media (min-width: 860px) {
-      .dueno-grid { grid-template-columns: 330px 1fr; align-items: start; }
+    @media (min-width: 880px) {
+      .dueno-grid { grid-template-columns: 340px 1fr; align-items: start; }
       .socios-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
 
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; }
-    .badge-ok { background: rgba(34, 197, 94, 0.16); color: var(--green); }
-    .badge-warn { background: rgba(234, 179, 8, 0.16); color: var(--yellow); }
-    .badge-exp { background: rgba(239, 68, 68, 0.16); color: var(--red); }
-    .badge-gold { background: rgba(229, 169, 60, 0.18); color: var(--accent); }
+    /* ---- BADGES ---- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25); }
+    .badge-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .badge-exp { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
+    .badge-brand { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(255, 90, 31, 0.3); }
 
+    /* ---- ITEMS ---- */
     .status-box, .turn-item, .socio-item {
       background: var(--card-2);
-      padding: 12px;
-      border-radius: 10px;
+      padding: 14px;
+      border-radius: 12px;
       margin-top: 10px;
-      border: 1px solid #2b3242;
+      border: 1px solid var(--border);
     }
 
     .turn-header, .socio-header {
@@ -183,52 +327,79 @@
     }
 
     .muted { color: var(--muted); font-size: 0.82rem; }
-    .big-num { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .big-num { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
 
+    /* ---- HORARIOS ---- */
     .hours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .hour-chip {
-      padding: 10px 0;
+      padding: 11px 0;
       text-align: center;
       background: var(--card-2);
-      border: 1px solid #303747;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
-    .hour-chip.selected { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .hour-chip:hover { border-color: var(--accent); }
+    .hour-chip.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.35);
+    }
 
-    .filter-pills { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    /* ---- FILTROS ---- */
+    .filter-pills { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .pill {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 99px;
       background: var(--card-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       color: var(--muted);
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: 0.15s;
     }
-    .pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
 
+    /* ---- TABLA ---- */
     .table-wrap { overflow-x: auto; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.76rem;
+      color: #6b7080;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    /* ---- TOAST ---- */
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--green);
-      color: #0b1410;
-      padding: 10px 18px;
+      color: #07130b;
+      padding: 11px 20px;
       border-radius: 99px;
       font-weight: 700;
       font-size: 0.85rem;
       display: none;
       z-index: 99;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
@@ -236,21 +407,30 @@
   <div id="app" class="app">
     <header>
       <div class="brand">
-        <h1>✂️ BarberClub</h1>
-        <p>Sistema de membresías, turnos e historial</p>
+        <div class="wordmark">
+          <span class="keo">KEO</span><span class="sep">|</span><span class="studio">studio</span>
+        </div>
+        <div class="brand-meta">
+          <span>Salto de las Rosas, Mza</span>
+          <span>·</span>
+          <a href="https://instagram.com/keo_studi0" target="_blank">@keo_studi0</a>
+          <span>·</span>
+          <a href="https://wa.link/buidwz" target="_blank">WhatsApp</a>
+        </div>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('cliente', this)">Cliente</button>
         <button class="tab-btn" onclick="switchTab('barbero', this)">Barbero</button>
-        <button class="tab-btn" onclick="switchTab('dueno', this)">Barbería / PC</button>
+        <button class="tab-btn" onclick="switchTab('dueno', this)">Estudio / PC</button>
       </div>
     </header>
 
     <!-- ================= PANTALLA 1: CLIENTE ================= -->
     <section id="view-cliente" class="view active">
       <div class="card">
-        <h2>Reservá tu turno</h2>
+        <span class="hero-tag">Membresías &amp; Turnos</span>
+        <h2>Reservá tu corte</h2>
         <label>N° de membresía o DNI</label>
         <input id="cli-lookup" type="text" placeholder="Ej: 10 o tu DNI" />
         <button class="btn" onclick="buscarSocioCliente()">Ver mi membresía</button>
@@ -261,6 +441,7 @@
         <h2>Elegí tu turno</h2>
         <label>Barbero</label>
         <select id="cli-barbero">
+          <option value="Keo">Keo</option>
           <option value="Santi">Santi</option>
           <option value="Facu">Facu</option>
         </select>
@@ -278,10 +459,11 @@
     <!-- ================= PANTALLA 2: BARBERO ================= -->
     <section id="view-barbero" class="view">
       <div id="barb-login-card" class="card">
-        <h2>Iniciar sesión — Barbero</h2>
-        <p class="muted">Ingresá con el correo y contraseña creados en Supabase.</p>
+        <span class="hero-tag">Acceso Staff</span>
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Ingresá con tu cuenta asignada para ver tu agenda del día.</p>
         <label>Email</label>
-        <input id="login-email" type="email" placeholder="santi@barberia.com" />
+        <input id="login-email" type="email" placeholder="barbero@keostudio.com" />
         <label>Contraseña</label>
         <input id="login-pass" type="password" placeholder="••••••" />
         <button class="btn" onclick="loginBarbero()">Entrar a mi agenda</button>
@@ -291,7 +473,7 @@
         <div class="card">
           <h2>
             <span id="barb-title">Agenda</span>
-            <button class="btn btn-ghost btn-sm" onclick="logoutBarbero()">Cerrar sesión</button>
+            <button class="btn btn-ghost btn-sm" onclick="logoutBarbero()">Salir</button>
           </h2>
           <div class="filter-pills">
             <button id="pill-mios" class="pill active" onclick="setFiltroBarbero('mios')">Mis turnos</button>
@@ -314,6 +496,7 @@
 
       <div class="dueno-grid">
         <div class="card">
+          <span class="hero-tag">Alta rápida</span>
           <h2>+ Nuevo Socio</h2>
           <label>Nombre completo</label>
           <input id="new-nombre" type="text" placeholder="Ej: Tomás Gómez" />
@@ -321,11 +504,12 @@
           <input id="new-dni" type="text" placeholder="Ej: 45123456" />
           <label>WhatsApp (sin 0 ni 15)</label>
           <input id="new-tel" type="text" placeholder="Ej: 2604123456" />
-          <label>Plan</label>
+          <label>Servicio mensual</label>
           <select id="new-cortes">
-            <option value="4">Mensual — 4 cortes (30 días)</option>
-            <option value="2">Básico — 2 cortes (30 días)</option>
-            <option value="8">VIP — 8 cortes (30 días)</option>
+            <option value="2">2 Cortes — $23.000 / mes</option>
+            <option value="4" selected>4 Cortes — $40.000 / mes</option>
+            <option value="2">2 Corte + Barba — $30.000 / mes</option>
+            <option value="4">4 Corte + Barba — $50.000 / mes</option>
           </select>
           <button class="btn" onclick="agregarSocio()">Crear membresía</button>
         </div>
@@ -342,8 +526,9 @@
           <div class="card">
             <h2>
               <span>Historial de cortes hechos</span>
-              <select id="hist-filter" style="width:auto;padding:6px 10px;font-size:0.8rem;" onchange="renderHistorial()">
+              <select id="hist-filter" style="width:auto;padding:6px 12px;font-size:0.8rem;" onchange="renderHistorial()">
                 <option value="todos">Todos los barberos</option>
+                <option value="Keo">Solo Keo</option>
                 <option value="Santi">Solo Santi</option>
                 <option value="Facu">Solo Facu</option>
               </select>
@@ -365,6 +550,10 @@
         </div>
       </div>
     </section>
+
+    <footer>
+      KEO | studio · Salto de las Rosas, Mendoza · <a href="https://wa.link/buidwz" target="_blank">Pedir info por WhatsApp</a>
+    </footer>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -389,7 +578,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.background = isErr ? "var(--red)" : "var(--green)";
-      t.style.color = isErr ? "#fff" : "#0b1410";
+      t.style.color = isErr ? "#fff" : "#07130b";
       t.style.display = "block";
       setTimeout(() => (t.style.display = "none"), 2600);
     }
@@ -447,7 +636,7 @@
       if (error || !data || !data.length) {
         selectedSocio = null;
         booking.style.display = "none";
-        info.innerHTML = `<div class="status-box">No encontramos ese número o DNI. Si sos nuevo, pedí tu alta en la barbería.</div>`;
+        info.innerHTML = `<div class="status-box">No encontramos ese número o DNI. Si sos nuevo, pedí tu alta en el estudio o por <a href="https://wa.link/buidwz" target="_blank" style="color:var(--accent);">WhatsApp</a>.</div>`;
         return;
       }
 
@@ -462,11 +651,11 @@
             <strong>${s.nombre} (#${s.id})</strong>
             ${getEstadoBadge(s)}
           </div>
-          <div style="margin-top:6px;">
+          <div style="margin-top:8px;line-height:1.5;">
             Cortes disponibles: <span class="big-num">${s.cortes}</span><br>
-            Vence en: <strong>${d > 0 ? d + " días" : "Vencida"}</strong> (${s.fecha_vencimiento})
+            Vence en: <strong>${d > 0 ? d + " días" : "Vencida"}</strong> <span class="muted">(${s.fecha_vencimiento})</span>
           </div>
-          ${!activo ? `<div style="margin-top:8px;color:var(--yellow);">Tu membresía está vencida. Renovala en el local o por transferencia (alias: <strong>tu.barberia.mp</strong>).</div>` : ""}
+          ${!activo ? `<div style="margin-top:8px;color:#fbbf24;font-size:0.84rem;">Tu membresía está vencida. Renovala en el local o por <a href="https://wa.link/buidwz" target="_blank" style="color:var(--accent);font-weight:600;">WhatsApp</a>.</div>` : ""}
         </div>
       `;
 
@@ -586,7 +775,7 @@
         <div class="turn-item">
           <div class="turn-header">
             <strong>${t.hora} — ${t.nombre_socio} (#${t.socio_id})</strong>
-            <span class="badge badge-gold">${t.barbero}</span>
+            <span class="badge badge-brand">${t.barbero}</span>
           </div>
           <div class="muted">${t.dia}</div>
           <div class="btn-row">
@@ -670,14 +859,14 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">Membresías activas</div>
-          <div class="stat-val">${activos}</div>
+          <div class="stat-val orange">${activos}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Turnos pendientes</div>
           <div class="stat-val">${pendientes}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Cortes hechos (historial)</div>
+          <div class="stat-label">Cortes hechos</div>
           <div class="stat-val">${cacheHistorial.length}</div>
         </div>
       `;
@@ -686,14 +875,14 @@
 
       document.getElementById("dueno-socios").innerHTML = cacheSocios.map(s => {
         const d = diasRestantes(s.fecha_vencimiento);
-        const waMsg = encodeURIComponent(`Hola ${s.nombre}! Tu membresía #${s.id} vence el ${s.fecha_vencimiento}. ¿La renovamos?`);
+        const waMsg = encodeURIComponent(`Hola ${s.nombre}! Tu membresía #${s.id} en KEO | studio vence el ${s.fecha_vencimiento}. ¿La renovamos?`);
         return `
           <div class="socio-item" style="margin-top:0;">
             <div class="socio-header">
               <strong>#${s.id} — ${s.nombre}</strong>
               ${getEstadoBadge(s)}
             </div>
-            <div class="muted">DNI: ${s.dni} | Cortes: <strong>${s.cortes}</strong> | Días: <strong>${d > 0 ? d : 0}</strong></div>
+            <div class="muted">DNI: ${s.dni} | Cortes: <strong style="color:#fff;">${s.cortes}</strong> | Días: <strong style="color:#fff;">${d > 0 ? d : 0}</strong></div>
             <div class="btn-row">
               <button class="btn btn-outline btn-sm" onclick="renovarSocio(${s.id})">Renovar</button>
               <a style="text-decoration:none;flex:1;" href="https://wa.me/549${s.tel || ""}?text=${waMsg}" target="_blank">
@@ -728,7 +917,7 @@
       }]).select().single();
 
       if (error) {
-        showToast("Error: ¿DNI ya registrado?", true);
+        showToast("Error: " + error.message, true);
         return;
       }
 
@@ -773,7 +962,7 @@
           <td>${h.fecha}</td>
           <td>${h.hora}</td>
           <td><strong>${h.socio_id ? "#" + h.socio_id : "-"}</strong> ${h.nombre_socio}</td>
-          <td><span class="badge badge-gold">${h.barbero}</span></td>
+          <td><span class="badge badge-brand">${h.barbero}</span></td>
         </tr>
       `).join("");
     }
